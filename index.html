@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Chess Bots" />
+  <meta name="theme-color" content="#302e2b" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icon.svg" />
+  <title>Offline Chess Bots</title>
+  <link rel="stylesheet" href="styles.css?v=6" />
+</head>
+<body class="theme-green">
+  <div class="app">
+    <!-- Main Board Column -->
+    <main class="board-column">
+      <!-- Top Player (Opponent / Bot) -->
+      <div class="player-bar" id="top-player-bar">
+        <img class="player-avatar" id="top-avatar" alt="Bot" />
+        <div class="player-meta">
+          <div class="player-name-row">
+            <span class="player-name" id="top-name">Clara</span>
+            <span class="player-elo" id="top-elo">1000</span>
+            <span class="thinking-badge hidden" id="bot-thinking">Thinking…</span>
+          </div>
+          <div class="captured-row">
+            <span class="captured-pieces" id="top-captured"></span>
+            <span class="material-diff" id="top-diff"></span>
+          </div>
+        </div>
+        <div class="status-pill" id="top-status"></div>
+        <div class="clock hidden" id="top-clock">10:00</div>
+      </div>
+
+      <!-- Board + Eval Bar -->
+      <div class="board-stage">
+        <div class="eval-bar" id="eval-bar" title="Offline engine evaluation (White perspective)">
+          <div class="eval-fill-white" id="eval-fill-white" style="height:50%"></div>
+          <span class="eval-score" id="eval-score">0.0</span>
+        </div>
+
+        <div class="board-wrap" id="board-wrap">
+          <div class="board" id="board" aria-label="Chess board"></div>
+          <!-- Dedicated arrow & square-annotation SVG layer -->
+          <svg class="arrows-layer" id="arrows-layer" viewBox="0 0 800 800" preserveAspectRatio="none"></svg>
+          <!-- Promotion picker overlay -->
+          <div class="promo-overlay hidden" id="promo-overlay">
+            <div class="promo-menu" id="promo-menu"></div>
+          </div>
+          <!-- Game over modal -->
+          <div class="gameover-overlay hidden" id="gameover-overlay">
+            <div class="gameover-card">
+              <div class="gameover-badge" id="gameover-badge">1–0</div>
+              <h2 id="gameover-title">Checkmate!</h2>
+              <p id="gameover-subtitle">You defeated Clara (1000)</p>
+              <div class="gameover-actions">
+                <button class="btn btn-primary" id="btn-rematch">Rematch</button>
+                <button class="btn btn-secondary" id="btn-review-close">Review Board</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Player (You) -->
+      <div class="player-bar" id="bottom-player-bar">
+        <div class="player-avatar user-avatar" id="bottom-avatar">♟</div>
+        <div class="player-meta">
+          <div class="player-name-row">
+            <span class="player-name" id="bottom-name">You</span>
+            <span class="player-elo" id="bottom-side-badge">White</span>
+          </div>
+          <div class="captured-row">
+            <span class="captured-pieces" id="bottom-captured"></span>
+            <span class="material-diff" id="bottom-diff"></span>
+          </div>
+        </div>
+        <div class="status-pill" id="bottom-status"></div>
+        <div class="clock hidden" id="bottom-clock">10:00</div>
+      </div>
+
+      <!-- Touch Arrow Drawing Toolbar (ideal for iPhone / iPad) -->
+      <div class="touch-draw-bar" id="touch-draw-bar">
+        <button class="draw-toggle" id="btn-draw-mode" type="button">↗ Draw Arrows</button>
+        <div class="draw-colors" id="draw-color-picker">
+          <button class="draw-color-dot active" data-color="green" title="Green" type="button"></button>
+          <button class="draw-color-dot" data-color="red" title="Red" type="button"></button>
+          <button class="draw-color-dot" data-color="blue" title="Blue" type="button"></button>
+          <button class="draw-color-dot" data-color="orange" title="Orange" type="button"></button>
+        </div>
+        <button class="draw-clear-btn" id="btn-draw-clear" type="button">Clear</button>
+      </div>
+
+      <div class="controls-hint">
+        <span><strong>Move:</strong> Click, drag, or double-click grab</span>
+        <span class="dot">·</span>
+        <span><strong>Hold Ctrl:</strong> Click tile 1 → tile 2 for arrow</span>
+        <span class="dot">·</span>
+        <span><strong>+Shift:</strong> Red</span>
+        <span class="dot">·</span>
+        <span><strong>+Alt:</strong> Blue</span>
+        <span class="dot">·</span>
+        <span><strong>Right-click:</strong> Highlight</span>
+      </div>
+    </main>
+
+    <!-- Right Sidebar (Chess.com-style panel) -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="brand">
+          <span class="brand-icon">♞</span>
+          <div>
+            <div class="brand-title">Play Bots</div>
+            <div class="brand-sub">100% Offline</div>
+          </div>
+        </div>
+        <div class="tab-bar">
+          <button class="tab-btn active" data-tab="bots" id="tab-btn-bots">Bots</button>
+          <button class="tab-btn" data-tab="moves" id="tab-btn-moves">Moves</button>
+        </div>
+      </div>
+
+      <!-- Live Bot Speech Bubble -->
+      <div class="bot-chat" id="bot-chat">
+        <img class="bot-chat-avatar" id="chat-avatar" alt="Bot avatar" />
+        <div class="bot-chat-bubble">
+          <div class="bot-chat-name">
+            <span id="chat-name">Clara</span>
+            <span class="chat-elo" id="chat-elo">1000</span>
+          </div>
+          <div class="bot-chat-text" id="chat-text">Select a bot and press Play!</div>
+        </div>
+      </div>
+
+      <!-- TAB: BOTS -->
+      <div class="tab-panel active" id="panel-bots">
+        <div class="bot-list" id="bot-list"></div>
+
+        <div class="setup-box">
+          <div class="setup-row">
+            <span class="setup-label">Time</span>
+            <div class="segmented" id="time-picker">
+              <button class="seg-btn active" data-time="0" title="Untimed">∞</button>
+              <button class="seg-btn" data-time="600" title="Rapid 10 minutes">10m Rapid</button>
+              <button class="seg-btn" data-time="300" title="Blitz 5 minutes">5m</button>
+            </div>
+          </div>
+          <div class="setup-row">
+            <span class="setup-label">I play as</span>
+            <div class="segmented" id="side-picker">
+              <button class="seg-btn active" data-side="w" title="White">♔ White</button>
+              <button class="seg-btn" data-side="r" title="Random">⇄</button>
+              <button class="seg-btn" data-side="b" title="Black">♚ Black</button>
+            </div>
+          </div>
+          <div class="setup-row">
+            <span class="setup-label">Board</span>
+            <div class="theme-dots" id="theme-picker">
+              <button class="theme-dot active" data-theme="green" title="Green"></button>
+              <button class="theme-dot" data-theme="brown" title="Wood"></button>
+              <button class="theme-dot" data-theme="blue" title="Blue"></button>
+              <button class="theme-dot" data-theme="slate" title="Slate"></button>
+            </div>
+          </div>
+          <button class="btn btn-primary btn-lg" id="btn-play">Play</button>
+        </div>
+      </div>
+
+      <!-- TAB: MOVES -->
+      <div class="tab-panel" id="panel-moves">
+        <div class="move-list-wrap">
+          <table class="move-table" id="move-table">
+            <tbody id="move-tbody"></tbody>
+          </table>
+          <div class="move-empty" id="move-empty">No moves yet. Make your first move!</div>
+        </div>
+
+        <div class="nav-row">
+          <button class="icon-btn" id="btn-nav-start" title="First move (Home)">⏮</button>
+          <button class="icon-btn" id="btn-nav-prev" title="Previous move (←)">◀</button>
+          <button class="icon-btn" id="btn-nav-next" title="Next move (→)">▶</button>
+          <button class="icon-btn" id="btn-nav-end" title="Latest move (End)">⏭</button>
+        </div>
+
+        <div class="action-grid">
+          <button class="btn btn-secondary" id="btn-hint" title="Draw best move arrow (H)">💡 Hint</button>
+          <button class="btn btn-secondary" id="btn-undo" title="Take back last move">↩ Undo</button>
+          <button class="btn btn-secondary" id="btn-flip" title="Flip board (F)">⇅ Flip</button>
+          <button class="btn btn-secondary btn-danger" id="btn-resign" title="Resign current game">⚑ Resign</button>
+        </div>
+
+        <button class="btn btn-primary" id="btn-new-game" style="width:100%">New Game</button>
+      </div>
+
+      <!-- Bottom Quick Toggles -->
+      <div class="sidebar-footer">
+        <button class="mini-toggle active" id="toggle-eval" title="Toggle evaluation bar">Eval Bar</button>
+        <button class="mini-toggle active" id="toggle-sound" title="Toggle sound effects">Sound</button>
+        <button class="mini-toggle" id="btn-clear-arrows" title="Clear all arrows & highlights">Clear Arrows</button>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Dragging ghost piece -->
+  <div class="drag-piece hidden" id="drag-piece"></div>
+
+  <script src="pieces.js"></script>
+  <script src="sound.js"></script>
+  <script src="chess-core.js"></script>
+  <script src="engine.js"></script>
+  <script src="bots.js"></script>
+  <script src="app.js?v=6"></script>
+  <script>
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+      window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+{
+  "name": "Offline Chess Bots",
+  "short_name": "Chess Bots",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#302e2b",
+  "theme_color": "#302e2b",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
